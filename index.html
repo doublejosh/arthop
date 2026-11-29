@@ -1541,20 +1541,26 @@
             max-width: 640px;
             width: calc(100% - 40px);
             box-sizing: border-box;
-            margin: 60px auto;
+            margin: 120px auto;
             padding: 50px 40px;
             text-align: center;
+            /* Envelope: purple paper inside a striped "airmail" border */
             background:
                 radial-gradient(circle at 30% 20%,
                     rgba(255, 214, 138, 0.35) 0%,
                     rgba(232, 184, 98, 0.12) 30%,
-                    transparent 60%),
+                    transparent 60%) padding-box,
                 radial-gradient(ellipse at 50% 100%,
                     #6b3a8d 0%,
                     #4a3d5e 45%,
-                    #241a35 100%);
-            border: 1px solid rgba(240, 221, 176, 0.35);
-            border-radius: 18px;
+                    #241a35 100%) padding-box,
+                repeating-linear-gradient(135deg,
+                    #e8b862 0 14px,
+                    #f0ddb0 14px 22px,
+                    #8a4fb0 22px 36px,
+                    #f0ddb0 36px 44px) border-box;
+            border: 8px solid transparent;
+            border-radius: 6px;
             box-shadow:
                 0 20px 50px rgba(0, 0, 0, 0.45),
                 inset 0 1px 0 rgba(255, 255, 255, 0.15);
@@ -1576,10 +1582,66 @@
             }
         }
 
+        /* Envelope top flap and bottom fold, drawn behind the content */
+        .event-actions-container::before,
+        .event-actions-container::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            right: 0;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .event-actions-container::before {
+            top: 0;
+            height: 58%;
+            clip-path: polygon(0 0, 100% 0, 50% 100%);
+            background: linear-gradient(to bottom, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.04));
+        }
+
+        .event-actions-container::after {
+            bottom: 0;
+            height: 55%;
+            clip-path: polygon(0 100%, 50% 0, 100% 100%);
+            background: rgba(0, 0, 0, 0.18);
+        }
+
+        .event-actions-container>* {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Postage stamp in the corner */
+        .event-actions-container>.envelope-stamp {
+            position: absolute;
+            top: 14px;
+            right: 16px;
+            width: 84px;
+            padding: 8px 6px;
+            background: #fdfaf3;
+            outline: 2px dashed #fdfaf3;
+            outline-offset: 2px;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35);
+            rotate: 6deg;
+        }
+
+        .envelope-stamp img {
+            display: block;
+            width: 100%;
+        }
+
         @media (max-width: 768px) {
             .event-actions-container {
-                padding: 40px 20px;
+                padding: 64px 20px 40px;
                 transform: rotate(-1.5deg);
+            }
+
+            .event-actions-container>.envelope-stamp {
+                top: 10px;
+                right: 12px;
+                width: 60px;
+                padding: 5px 4px;
             }
         }
 
@@ -1666,6 +1728,7 @@
         }
 
         @media (max-width: 768px) {
+
             /* Phones: wrap into rows of two, still slightly tilted */
             .collage {
                 padding: 24px 12px;
@@ -2217,6 +2280,11 @@
             margin-bottom: 20px;
         }
 
+        /* Subhead tucked under the "Studios and spaces" heading (h2 has 60px bottom margin) */
+        .locations-intro {
+            margin: -45px 0 50px;
+        }
+
         .map-embed {
             position: relative;
             width: 90%;
@@ -2721,10 +2789,28 @@
             <div class="collage" id="collage"></div>
         </section>
 
+        <!-- Save the Date -->
+        <div class="event-actions-container">
+            <span class="envelope-stamp" aria-hidden="true"><img src="logo-black_white.png" alt=""></span>
+            <h2>Save the date</h2>
+            <div class="event-buttons">
+                <a href="arthop-2026.ics" download class="calendar-button">📅 Add to Calendar</a>
+                <a href="https://www.facebook.com/events/2341991139898609/" target="_blank" rel="noopener noreferrer"
+                    class="facebook-button">
+                    <svg class="facebook-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                        <path
+                            d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
+                    </svg>
+                    Facebook Event
+                </a>
+            </div>
+        </div>
+
         <!-- Locations Section -->
         <section class="locations-section" id="locations">
             <div class="locations-container">
                 <h2>Studios and spaces</h2>
+                <p class="map-intro locations-intro">All locations on Camano Island, WA - within 2 miles</p>
                 <div id="locations-grid" class="locations-grid">
                     <!-- STATIC-LOCATIONS:START (generated by scripts/build-static.mjs; replaced by JS at runtime) -->
                     <div class="location-card has-popup">
@@ -2851,25 +2937,9 @@
             </div>
         </section>
 
-        <div class="event-actions-container">
-            <h2>Save the Date</h2>
-            <div class="event-buttons">
-                <a href="arthop-2026.ics" download class="calendar-button">📅 Add to Calendar</a>
-                <a href="https://www.facebook.com/events/2341991139898609/" target="_blank" rel="noopener noreferrer"
-                    class="facebook-button">
-                    <svg class="facebook-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-                        <path
-                            d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
-                    </svg>
-                    Facebook Event
-                </a>
-            </div>
-        </div>
-
         <!-- Map Section -->
         <section class="map-section">
             <div class="map-container">
-                <p class="map-intro">All locations on Camano Island, WA - within 2 miles</p>
                 <!-- Embedded Map with all ArtHop locations -->
                 <div class="map-embed" id="map-embed">
                     <div class="map-placeholder" id="map-placeholder">
