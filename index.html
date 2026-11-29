@@ -266,6 +266,33 @@
             overflow: hidden;
         }
 
+        /* Scene vignette: darkened edges above the landscape, below the hero content */
+        .container::before,
+        .container::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 9;
+        }
+
+        .container::before {
+            background: radial-gradient(ellipse 85% 80% at 50% 45%,
+                    transparent 45%,
+                    rgba(20, 10, 35, 0.25) 70%,
+                    rgba(15, 8, 28, 0.65) 100%);
+        }
+
+        /* Grain that thickens toward the edges, following the vignette */
+        .container::after {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+            background-size: 200px 200px;
+            -webkit-mask-image: radial-gradient(ellipse 85% 80% at 50% 45%, transparent 35%, #000 100%);
+            mask-image: radial-gradient(ellipse 85% 80% at 50% 45%, transparent 35%, #000 100%);
+            mix-blend-mode: overlay;
+            opacity: 0.55;
+        }
+
         /* Sky background */
         .sky-layer {
             position: absolute;
@@ -2400,7 +2427,7 @@
                     Dec 4-5 (Fri-Sat)
                     <span class="times">10a-4p</span>
                 </div>
-                <div class="subtitle">Camano Island, WA <span class="middle-dot"> · </span>2026</div>
+                <div class="subtitle">5 locations, Camano Is, WA <span class="middle-dot"> · </span>2026</div>
                 <div class="subtitle subtitle-small">Listen live on <a href="https://camano.fm" target="_blank"
                         rel="noopener noreferrer">Camano.fm</a></div>
             </div>
@@ -2466,7 +2493,7 @@
                 <div class="date">Dec 4-5 (Fri-Sat), 2026<span class="times"><span class="middle-dot">
                             · </span>10am-4pm</span>
                 </div>
-                <div class="subtitle">Camano Island, WA</div>
+                <div class="subtitle">5 venues, Camano Is, WA</div>
                 <div class="subtitle subtitle-small">Listen live on <a href="https://camano.fm" target="_blank"
                         rel="noopener noreferrer">Camano.fm</a></div>
             </div>
