@@ -1936,6 +1936,21 @@
             box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
         }
 
+        .location-popup-figure {
+            margin: 0;
+        }
+
+        .location-popup-figure a {
+            display: block;
+        }
+
+        .location-popup-figure figcaption {
+            margin-top: 6px;
+            font-size: 0.85rem;
+            color: #555;
+            text-align: center;
+        }
+
         /* Two-column popup when a location has images */
         .location-popup.has-images {
             max-width: 1100px;
@@ -2742,6 +2757,9 @@
             "popup": {
                 "email": "LBART1@FRONTIER.COM",
                 "phone": "360-387-2639",
+                "images": [
+                    {"src": "artist-images/lee-beitz-dichroic-glass-vase.jpg", "artist": "Lee Beitz"}
+                ],
                 "description": "A Gift for Everyone. Glass Pendants, Earrings, Nail Files, Ornaments, Candle Holders, Plates, Bowls, Wall Sconces, Tables, Garden Art and so much more!"
             }
         },
@@ -2774,7 +2792,10 @@
             "popup": {
                 "images": [
                     "artist-images/spaceship-bus-shelter-camano-island-solar-system-gate-dragon-sculpture.jpg",
-                    "artist-images/spaceship-bus-shelter-camano-island.jpg"
+                    "artist-images/spaceship-bus-shelter-camano-island.jpg",
+                    {"src": "artist-images/dolors-rusha-dichroic-glass.jpg", "artist": "Dolors Rushà"},
+                    {"src": "artist-images/marc-boutte-glass-garden-spirals.jpg", "artist": "Marc Boutté"},
+                    {"src": "artist-images/marie-claire-dole-turquoise-pendant.jpg", "artist": "Marie-Claire Dole"}
                 ]
             }
         },
@@ -2820,7 +2841,16 @@
                 {"name": "Lisa Dahl", "url": "https://lisadahl.co/about/"},
                 {"name": "Amy Bush", "url": "https://loyalsmith.com/"}
             ],
-            "popup": {}
+            "popup": {
+                "images": [
+                    {"src": "artist-images/monika-denasha-beaded-bear.jpg", "artist": "Monika DeNasha"},
+                    {"src": "artist-images/doug-landreth-camellia.jpg", "artist": "Doug Landreth"},
+                    {"src": "artist-images/brenda-bolte-maple-leaf-sconce.jpg", "artist": "Brenda Bolte"},
+                    {"src": "artist-images/david-taber-carved-bowl.jpg", "artist": "David Taber"},
+                    {"src": "artist-images/lisa-dahl-crate-rest.jpg", "artist": "Lisa Dahl"},
+                    {"src": "artist-images/amy-bush-gold-silver-earrings.jpg", "artist": "Amy Bush"}
+                ]
+            }
         }
     ]
     </script>
@@ -3055,7 +3085,16 @@
             let imagesHTML = '';
             if (hasImages) {
                 imagesHTML = location.popup.images
-                    .map(image => `<a href="${image}" target="_blank" rel="noopener noreferrer"><img src="${image}" alt="${location.name}" class="location-popup-image"></a>`)
+                    .map(image => {
+                        // Entries are a path string, or {src, artist} to credit the artist
+                        const src = typeof image === 'string' ? image : image.src;
+                        const artist = typeof image === 'string' ? '' : (image.artist || '');
+                        const alt = artist ? `Artwork by ${artist}` : location.name;
+                        const img = `<a href="${src}" target="_blank" rel="noopener noreferrer"><img src="${src}" alt="${alt}" class="location-popup-image" loading="lazy"></a>`;
+                        return artist
+                            ? `<figure class="location-popup-figure">${img}<figcaption>${artist}</figcaption></figure>`
+                            : img;
+                    })
                     .join('');
             }
 
