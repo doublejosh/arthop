@@ -548,11 +548,12 @@
         .content {
             position: absolute;
             top: 80px;
-            left: 50%;
-            transform: translateX(-50%);
+            /* Centered without transform/z-index so children can blend with the scene behind */
+            left: 0;
+            right: 0;
+            margin: 0 auto;
             text-align: center;
             color: white;
-            z-index: 10;
             width: 90%;
             max-width: 800px;
             padding: 20px;
@@ -565,7 +566,11 @@
         .content h1 {
             position: relative;
             margin: 60px 0 20px 0;
-            animation: fadeInUp 1s ease-out;
+            /* Signature entrance: iris-open from center while focusing in */
+            animation: logoBloom 1.8s cubic-bezier(0.2, 0.7, 0.2, 1) 0.15s backwards;
+            z-index: 10;
+            /* Ink-on-sky look: logo colors multiply into the background */
+            mix-blend-mode: multiply;
         }
 
         .content h1 img {
@@ -574,9 +579,74 @@
             height: auto;
             display: block;
             margin: 0 auto;
-            opacity: 0.6;
+            opacity: 0.85;
             transition: opacity 0.3s ease;
-            filter: brightness(0.7) saturate(0.7)
+            filter: saturate(0.9);
+        }
+
+        /* Grain overlay, clipped to the logo's shape */
+        .content h1::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: clamp(300px, 90vw, 600px);
+            max-width: 100%;
+            height: 100%;
+            pointer-events: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+            background-size: 160px 160px;
+            -webkit-mask-image: url("logo-deep-color.png");
+            mask-image: url("logo-deep-color.png");
+            -webkit-mask-size: contain;
+            mask-size: contain;
+            -webkit-mask-repeat: no-repeat;
+            mask-repeat: no-repeat;
+            -webkit-mask-position: center;
+            mask-position: center;
+            mix-blend-mode: overlay;
+            opacity: 0.6;
+            /* Grain settles in after the logo comes into focus */
+            animation: grainSettle 1.2s ease-out 1.3s backwards;
+        }
+
+        @keyframes logoBloom {
+            0% {
+                opacity: 0;
+                transform: scale(1.18);
+                filter: blur(18px);
+                clip-path: circle(0% at 50% 50%);
+            }
+
+            45% {
+                opacity: 1;
+            }
+
+            100% {
+                opacity: 1;
+                transform: scale(1);
+                filter: blur(0);
+                clip-path: circle(75% at 50% 50%);
+            }
+        }
+
+        @keyframes grainSettle {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 0.6;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+
+            .content h1,
+            .content h1::after {
+                animation: none;
+            }
         }
 
 
@@ -587,7 +657,6 @@
             backdrop-filter: blur(10px);
             display: inline-block;
             margin: 10px auto 20px auto;
-            mix-blend-mode: multiply;
             position: relative;
             z-index: 11;
         }
@@ -600,6 +669,17 @@
             letter-spacing: 1px;
             animation: fadeInUp 1.2s ease-out;
             color: #ffd68a;
+        }
+
+        .info-block .subtitle.subtitle-small {
+            font-size: clamp(0.85rem, 1.4vw, 1.1rem) !important;
+            margin-top: 6px;
+        }
+
+        .info-block .subtitle a {
+            color: inherit;
+            text-decoration: underline;
+            text-underline-offset: 3px;
         }
 
         .content .description {
@@ -2318,9 +2398,11 @@
             <div class="info-block">
                 <div class="date">
                     Dec 4-5 (Fri-Sat)
-                    <span class="times">10am-4pm</span>
+                    <span class="times">10a-4p</span>
                 </div>
                 <div class="subtitle">Camano Island, WA <span class="middle-dot"> · </span>2026</div>
+                <div class="subtitle subtitle-small">Listen live on <a href="https://camano.fm" target="_blank"
+                        rel="noopener noreferrer">Camano.fm</a></div>
             </div>
             <!-- Parallax hint -->
             <a class="parallax-hint" href="#locations">Scroll for more details</a>
@@ -2385,6 +2467,8 @@
                             · </span>10am-4pm</span>
                 </div>
                 <div class="subtitle">Camano Island, WA</div>
+                <div class="subtitle subtitle-small">Listen live on <a href="https://camano.fm" target="_blank"
+                        rel="noopener noreferrer">Camano.fm</a></div>
             </div>
         </section>
 
@@ -2399,13 +2483,17 @@
                         <div class="location-address">679 Awa Ln, Camano Island, WA 98282</div>
                         <div class="location-artists">
                             <div class="location-artists-label">Artists</div>
-                            <div class="location-artists-list"><a href="https://camanoarts.org/gallery/lee-beitz/" target="_blank" rel="noopener noreferrer">Lee Beitz</a></div>
+                            <div class="location-artists-list"><a href="https://camanoarts.org/gallery/lee-beitz/"
+                                    target="_blank" rel="noopener noreferrer">Lee Beitz</a></div>
                         </div>
                         <div class="location-static-details">
-                            <p>A Gift for Everyone. Glass Pendants, Earrings, Nail Files, Ornaments, Candle Holders, Plates, Bowls, Wall Sconces, Tables, Garden Art and so much more!</p>
-                            <p>Contact: <a href="mailto:LBART1@FRONTIER.COM">LBART1@FRONTIER.COM</a> · <a href="tel:360-387-2639">360-387-2639</a></p>
+                            <p>A Gift for Everyone. Glass Pendants, Earrings, Nail Files, Ornaments, Candle Holders,
+                                Plates, Bowls, Wall Sconces, Tables, Garden Art and so much more!</p>
+                            <p>Contact: <a href="mailto:LBART1@FRONTIER.COM">LBART1@FRONTIER.COM</a> · <a
+                                    href="tel:360-387-2639">360-387-2639</a></p>
                         </div>
-                        <a href="https://www.google.com/maps/dir/?api=1&amp;destination=679%20Awa%20Ln%20Camano%20Island%20WA%2098282" target="_blank" class="location-directions-button">Get Directions</a>
+                        <a href="https://www.google.com/maps/dir/?api=1&amp;destination=679%20Awa%20Ln%20Camano%20Island%20WA%2098282"
+                            target="_blank" class="location-directions-button">Get Directions</a>
                     </div>
                     <div class="location-card has-popup">
                         <div class="location-number">2</div>
@@ -2413,11 +2501,14 @@
                         <div class="location-address">2345 Blanche Way, Camano Island, WA 98282</div>
                         <div class="location-notes">"Honey I Shrunk the Art" - 40 artists, annual gallery show</div>
                         <div class="location-static-details">
-                            <p>Regular hours: Open every Friday - Saturday - Sunday 11-5<br>Monday - Thursday by Appt.</p>
-                            <p>Website: <a href="http://www.matzkefineart.com/" target="_blank" rel="noopener noreferrer">http://www.matzkefineart.com/</a></p>
+                            <p>Regular hours: Open every Friday - Saturday - Sunday 11-5<br>Monday - Thursday by Appt.
+                            </p>
+                            <p>Website: <a href="http://www.matzkefineart.com/" target="_blank"
+                                    rel="noopener noreferrer">http://www.matzkefineart.com/</a></p>
                             <p>Contact: <a href="mailto:matzke@camano.net">matzke@camano.net</a></p>
                         </div>
-                        <a href="https://www.google.com/maps/dir/?api=1&amp;destination=2345%20Blanche%20Way%20Camano%20Island%20WA%2098282" target="_blank" class="location-directions-button">Get Directions</a>
+                        <a href="https://www.google.com/maps/dir/?api=1&amp;destination=2345%20Blanche%20Way%20Camano%20Island%20WA%2098282"
+                            target="_blank" class="location-directions-button">Get Directions</a>
                     </div>
                     <div class="location-card has-popup">
                         <div class="location-number">3</div>
@@ -2425,23 +2516,45 @@
                         <div class="location-address">2296 S Camano Dr, Camano Island, WA 98282</div>
                         <div class="location-artists">
                             <div class="location-artists-label">Artists</div>
-                            <div class="location-artists-list"><a href="https://foreverartglass.com/" target="_blank" rel="noopener noreferrer">Dolors Rushà</a>, <a href="https://camanoarts.org/gallery/marc-boutte/" target="_blank" rel="noopener noreferrer">Marc Boutté</a>, <a href="https://www.marie-clairejeweler.com/" target="_blank" rel="noopener noreferrer">Marie-Claire Dole</a></div>
+                            <div class="location-artists-list"><a href="https://foreverartglass.com/" target="_blank"
+                                    rel="noopener noreferrer">Dolors Rushà</a>, <a
+                                    href="https://camanoarts.org/gallery/marc-boutte/" target="_blank"
+                                    rel="noopener noreferrer">Marc Boutté</a>, <a
+                                    href="https://www.marie-clairejeweler.com/" target="_blank"
+                                    rel="noopener noreferrer">Marie-Claire Dole</a></div>
                         </div>
-                        <a href="https://www.google.com/maps/dir/?api=1&amp;destination=2296%20S%20Camano%20Dr%20Camano%20Island%20WA%2098282" target="_blank" class="location-directions-button">Get Directions</a>
+                        <a href="https://www.google.com/maps/dir/?api=1&amp;destination=2296%20S%20Camano%20Dr%20Camano%20Island%20WA%2098282"
+                            target="_blank" class="location-directions-button">Get Directions</a>
                     </div>
                     <div class="location-card has-popup">
                         <div class="location-number">4</div>
                         <h3 class="location-name">South Camano Grange</h3>
                         <div class="location-address">2227 S Camano Dr, Camano Island, WA 98282</div>
-                        <div class="location-notes">2-day Holiday Market with local artists, crafters, and live music. Krampus photos Fri 2-4p. Tree Lighting Sat 4p. Broadcast live on Camano.fm.</div>
-                        <div class="location-notes">Fri Dec 4 &amp; Sat Dec 5, 10:00 AM – 4:00 PM. Local artists and craftspeople sell handmade gifts, with live music both days and a live Camano.fm broadcast of the whole event. On Friday from 2–4 PM, Evergreen Farm and Krampus Stanwood host holiday photos with Krampus (sponsored by Evergreen Farm). A Tree Lighting at 4 PM Saturday closes out the weekend.</div>
+                        <div class="location-notes">2-day Holiday Market with local artists, crafters, and live music.
+                            Krampus photos Fri 2-4p. Tree Lighting Sat 4p. Broadcast live on Camano.fm.</div>
+                        <div class="location-notes">Fri Dec 4 &amp; Sat Dec 5, 10:00 AM – 4:00 PM. Local artists and
+                            craftspeople sell handmade gifts, with live music both days and a live Camano.fm broadcast
+                            of the whole event. On Friday from 2–4 PM, Evergreen Farm and Krampus Stanwood host holiday
+                            photos with Krampus (sponsored by Evergreen Farm). A Tree Lighting at 4 PM Saturday closes
+                            out the weekend.</div>
                         <div class="location-static-details">
-                            <p>Website: <a href="https://southcamanogrange.org" target="_blank" rel="noopener noreferrer">https://southcamanogrange.org</a></p>
+                            <p>Website: <a href="https://southcamanogrange.org" target="_blank"
+                                    rel="noopener noreferrer">https://southcamanogrange.org</a></p>
                             <p>Contact: <a href="mailto:southcamano930@gmail.com">southcamano930@gmail.com</a></p>
-                            <p><a href="https://www.facebook.com/profile.php?id=61589962162322" target="_blank" rel="noopener noreferrer">Facebook page</a></p>
-                            <p>In the news:</p><ul><li><a href="https://www.goskagit.com/scnews/local-farm-partners-with-south-camano-grange-to-launch-monthly-market/article_690d9712-4a65-4b83-b834-c05c7dd5e519.html" target="_blank" rel="noopener noreferrer">Local farm partners with South Camano Grange to launch monthly market</a></li><li><a href="https://www.goskagit.com/scnews/south-camano-grange-gets-facelift-thanks-to-grant-funding/article_5726e4b6-cbe8-11ef-9532-8356b4f0dbb9.html" target="_blank" rel="noopener noreferrer">South Camano Grange gets facelift thanks to grant funding</a></li></ul>
+                            <p><a href="https://www.facebook.com/profile.php?id=61589962162322" target="_blank"
+                                    rel="noopener noreferrer">Facebook page</a></p>
+                            <p>In the news:</p>
+                            <ul>
+                                <li><a href="https://www.goskagit.com/scnews/local-farm-partners-with-south-camano-grange-to-launch-monthly-market/article_690d9712-4a65-4b83-b834-c05c7dd5e519.html"
+                                        target="_blank" rel="noopener noreferrer">Local farm partners with South Camano
+                                        Grange to launch monthly market</a></li>
+                                <li><a href="https://www.goskagit.com/scnews/south-camano-grange-gets-facelift-thanks-to-grant-funding/article_5726e4b6-cbe8-11ef-9532-8356b4f0dbb9.html"
+                                        target="_blank" rel="noopener noreferrer">South Camano Grange gets facelift
+                                        thanks to grant funding</a></li>
+                            </ul>
                         </div>
-                        <a href="https://www.google.com/maps/dir/?api=1&amp;destination=2227%20S%20Camano%20Dr%20Camano%20Island%20WA%2098282" target="_blank" class="location-directions-button">Get Directions</a>
+                        <a href="https://www.google.com/maps/dir/?api=1&amp;destination=2227%20S%20Camano%20Dr%20Camano%20Island%20WA%2098282"
+                            target="_blank" class="location-directions-button">Get Directions</a>
                     </div>
                     <div class="location-card has-popup">
                         <div class="location-number">5</div>
@@ -2449,9 +2562,20 @@
                         <div class="location-address">159 E Dry Lake Rd, Camano Island, WA 98282</div>
                         <div class="location-artists">
                             <div class="location-artists-label">Artists</div>
-                            <div class="location-artists-list"><a href="https://www.matzkefineart.com/artists-2/monika-denasha-bead-work-collage/" target="_blank" rel="noopener noreferrer">Monika DeNasha</a>, <a href="https://douglandreth.com/" target="_blank" rel="noopener noreferrer">Doug Landreth</a>, <a href="https://ambientart.com/" target="_blank" rel="noopener noreferrer">Brenda Bolte</a>, <a href="https://davidtaberart.wixsite.com/stickandstone" target="_blank" rel="noopener noreferrer">David Taber</a>, <a href="https://lisadahl.co/about/" target="_blank" rel="noopener noreferrer">Lisa Dahl</a>, <a href="https://loyalsmith.com/" target="_blank" rel="noopener noreferrer">Amy Bush</a></div>
+                            <div class="location-artists-list"><a
+                                    href="https://www.matzkefineart.com/artists-2/monika-denasha-bead-work-collage/"
+                                    target="_blank" rel="noopener noreferrer">Monika DeNasha</a>, <a
+                                    href="https://douglandreth.com/" target="_blank" rel="noopener noreferrer">Doug
+                                    Landreth</a>, <a href="https://ambientart.com/" target="_blank"
+                                    rel="noopener noreferrer">Brenda Bolte</a>, <a
+                                    href="https://davidtaberart.wixsite.com/stickandstone" target="_blank"
+                                    rel="noopener noreferrer">David Taber</a>, <a href="https://lisadahl.co/about/"
+                                    target="_blank" rel="noopener noreferrer">Lisa Dahl</a>, <a
+                                    href="https://loyalsmith.com/" target="_blank" rel="noopener noreferrer">Amy
+                                    Bush</a></div>
                         </div>
-                        <a href="https://www.google.com/maps/dir/?api=1&amp;destination=159%20E%20Dry%20Lake%20Rd%20Camano%20Island%20WA%2098282" target="_blank" class="location-directions-button">Get Directions</a>
+                        <a href="https://www.google.com/maps/dir/?api=1&amp;destination=159%20E%20Dry%20Lake%20Rd%20Camano%20Island%20WA%2098282"
+                            target="_blank" class="location-directions-button">Get Directions</a>
                     </div>
                     <!-- STATIC-LOCATIONS:END -->
                 </div>
