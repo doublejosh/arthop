@@ -2965,6 +2965,7 @@
             "number": 4,
             "name": "South Camano Grange",
             "address": "2227 S Camano Dr",
+            "hideFromCollage": true,
             "artists": [],
             "artistLinks": [],
             "notes": "2-day Holiday Market with local artists, crafters, and live music. Krampus photos Fri 2-4p. Tree Lighting Sat 4p. Broadcast live on Camano.fm.",
@@ -3251,13 +3252,32 @@
             const offsets = [-10, 12, -4, 18, 0, -8, 14, -2, 10, -6];
             const speeds = [0.08, 0.12, 0.05, 0.1, 0.07, 0.11, 0.04, 0.09, 0.12, 0.06];
 
+            // One card per credited artist image; locations with no credited images
+            // get one card from their first image, captioned with the location name
             const items = [];
             locationsData.forEach(location => {
-                ((location.popup && location.popup.images) || []).forEach(image => {
-                    if (typeof image !== 'string' && image.artist) {
-                        items.push({ src: image.src, artist: image.artist, location });
-                    }
+                if (location.hideFromCollage) return;
+                const images = (location.popup && location.popup.images) || [];
+                const credited = images.filter(image => typeof image !== 'string' && image.artist);
+                credited.forEach(image => {
+                    items.push({
+                        src: image.src,
+                        caption: image.artist,
+                        alt: `Artwork by ${image.artist}`,
+                        label: `See ${image.artist}'s work at ${location.name}`,
+                        location
+                    });
                 });
+                if (credited.length === 0 && images.length > 0) {
+                    const first = images[0];
+                    items.push({
+                        src: typeof first === 'string' ? first : first.src,
+                        caption: location.name,
+                        alt: location.name,
+                        label: `See ${location.name}`,
+                        location
+                    });
+                }
             });
 
             collage.innerHTML = '';
@@ -3265,11 +3285,11 @@
                 const card = document.createElement('button');
                 card.type = 'button';
                 card.className = 'collage-card';
-                card.setAttribute('aria-label', `See ${item.artist}'s work at ${item.location.name}`);
+                card.setAttribute('aria-label', item.label);
                 card.style.setProperty('--tilt', `${tilts[i % tilts.length]}deg`);
                 card.style.setProperty('--offset-y', `${offsets[i % offsets.length]}px`);
                 card.dataset.driftSpeed = speeds[i % speeds.length];
-                card.innerHTML = `<img src="${thumbOf(item.src)}" alt="Artwork by ${item.artist}" loading="lazy"><span class="collage-caption">${item.artist}</span>`;
+                card.innerHTML = `<img src="${thumbOf(item.src)}" alt="${item.alt}" loading="lazy"><span class="collage-caption">${item.caption}</span>`;
                 card.addEventListener('click', () => openLocationPopup(item.location));
                 collage.appendChild(card);
             });
