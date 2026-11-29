@@ -1652,20 +1652,37 @@
             border-color: rgba(232, 184, 98, 0.5);
         }
 
-        .location-card.has-popup:hover {
+        .location-card.has-popup:hover,
+        .location-card.radio-card:hover {
             border-color: rgba(232, 184, 98, 0.8);
             box-shadow: 0 15px 40px rgba(232, 184, 98, 0.3);
             transform: translateY(-8px);
         }
 
-        .location-card:last-child {
-            grid-column: span 2;
+        /* Camano.fm card: the whole card links out */
+        .location-card.radio-card {
+            display: block;
+            text-decoration: none;
+            border-width: 2px;
+            border-style: dashed;
+            border-color: rgba(232, 184, 98, 0.5);
         }
 
-        @media (max-width: 768px) {
-            .location-card:last-child {
-                grid-column: span 1;
-            }
+        .radio-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .radio-card .location-address {
+            font-size: clamp(1.6rem, 3.2vw, 2.2rem);
+        }
+
+        .radio-card .location-artists-list {
+            font-size: 1rem;
+            line-height: 1.6;
+            letter-spacing: normal;
+            font-style: normal;
         }
 
         .location-number {
@@ -2685,6 +2702,25 @@
                             target="_blank" class="location-directions-button">Get Directions</a>
                     </div>
                     <!-- STATIC-LOCATIONS:END -->
+                    <!-- Camano.fm link card: not a tour stop, so it lives outside the locations JSON. JS re-appends it after the location cards. -->
+                    <a id="radio-card" class="location-card radio-card" href="https://camano.fm" target="_blank"
+                        rel="noopener noreferrer">
+                        <div class="location-number radio-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor">
+                                <path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z" />
+                            </svg>
+                        </div>
+                        <h3 class="location-name">Camano.fm Radio</h3>
+                        <div class="location-address">Listen online</div>
+                        <div class="location-notes">Can't make every stop? Tune in from anywhere at camano.fm.</div>
+                        <div class="location-artists">
+                            <div class="location-artists-label">Live from the Grange</div>
+                            <div class="location-artists-list">Camano.fm broadcasts the South Camano Grange Holiday
+                                Market live on Fri Dec 4 &amp; Sat Dec 5, 10 AM – 4 PM, including the live music
+                                both days.</div>
+                        </div>
+                        <span class="location-directions-button">Listen on Camano.fm →</span>
+                    </a>
                 </div>
             </div>
         </section>
@@ -2981,6 +3017,7 @@
         function loadLocations() {
             const locationsData = JSON.parse(document.getElementById('locations-data').textContent);
             const locationsGrid = document.getElementById('locations-grid');
+            const radioCard = document.getElementById('radio-card'); // Keep the Camano.fm card
             locationsGrid.innerHTML = ''; // Replace static crawler fallback
 
             locationsData.forEach(location => {
@@ -3053,6 +3090,10 @@
 
                 locationsGrid.appendChild(card);
             });
+
+            if (radioCard) {
+                locationsGrid.appendChild(radioCard);
+            }
         }
 
         // Initialize locations on page load
