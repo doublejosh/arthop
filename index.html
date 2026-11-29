@@ -2131,9 +2131,12 @@
                 overflow-y: auto;
             }
 
+            /* Keep full height so the popup scrolls instead of squashing the text under the images */
             .location-popup.has-images .location-popup-media,
             .location-popup.has-images .location-popup-body {
                 overflow: visible;
+                flex-shrink: 0;
+                min-height: auto;
             }
 
             .location-popup.has-images .location-popup-body {
